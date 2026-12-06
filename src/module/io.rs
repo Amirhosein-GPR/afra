@@ -386,7 +386,7 @@ pub async fn objdump_binary_files(
     .await
     .unwrap();
     tx.send(ChannelMessage::Text(
-        "<--> CMD: \"aarch64-linux-gnu-objdump -d -l [BINARY_PATH] > [DISASSEMBLED_PATH]\""
+        "<--> CMD: \"aarch64-linux-gnu-objdump -d -l -z [BINARY_PATH] > [DISASSEMBLED_PATH]\""
             .to_string(),
     ))
     .await
@@ -402,7 +402,7 @@ pub async fn objdump_binary_files(
         .unwrap();
 
         let output =
-            run_command_and_get_output("aarch64-linux-gnu-objdump", &["-d", "-l", &bin_paths[i]]);
+            run_command_and_get_output("aarch64-linux-gnu-objdump", &["-d", "-l", "-z", &bin_paths[i]]);
         fs::write(&asm_paths[i], output).unwrap();
 
         tx.send(ChannelMessage::Text(format!(
@@ -441,7 +441,7 @@ pub async fn gem5_simulate(bin_paths: Vec<String>, tx: Sender<ChannelMessage>) {
     .await
     .unwrap();
     tx.send(
-        ChannelMessage::Text("<--> CMD: \"../programs/gem5/build/ALL/gem5.opt --debug-flags=Exec,-ExecSymbol --debug-file=../gem5_traces/[TRACE_FILE_NAME].trace ../programs/gem5_arm_script.py --binary [BINARY_FILE_PATH]\"".to_string())
+        ChannelMessage::Text("<--> CMD: \"../programs/gem5/build/ARM/gem5.opt --debug-flags=Exec,-ExecSymbol --debug-file=../gem5_traces/[TRACE_FILE_NAME].trace ../programs/gem5_arm_script.py --binary [BINARY_FILE_PATH]\"".to_string())
     ).await.unwrap();
     tx.send(ChannelMessage::Text(String::new())).await.unwrap();
 
@@ -455,7 +455,7 @@ pub async fn gem5_simulate(bin_paths: Vec<String>, tx: Sender<ChannelMessage>) {
             .unwrap();
 
         let buf_reader = run_command_and_set_dir(
-            "../programs/gem5/build/ALL/gem5.opt",
+            "../programs/gem5/build/ARM/gem5.opt",
             &[
                 "--debug-flags=Exec,-ExecSymbol",
                 format!("--debug-file=../gem5_traces/{file_name}.trace").as_str(),
